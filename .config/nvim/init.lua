@@ -33,6 +33,8 @@ vim.pack.add( {
 })
 
 --plugin configs
+-- md-render caps width at min(window width, this); default 80. Large value = always use full window width.
+vim.g.md_render_max_width = 10000
 require "mason".setup()
 require("telescope").setup()
 require("mason-lspconfig").setup({
