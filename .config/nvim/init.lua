@@ -41,10 +41,31 @@ require("mason-lspconfig").setup({
 	ensure_installed = { "tinymist" }
 })
 
+-- <CR> in oil: open binary files (pdf, png, mp4, docx, ...) in the macOS default app,
+-- like a Finder double-click; text files and directories open in nvim as usual.
+local function oil_smart_select()
+	local oil = require("oil")
+	local entry = oil.get_cursor_entry()
+	local dir = oil.get_current_dir()
+	if entry and dir and entry.type == "file" then
+		local path = dir .. entry.name
+		local size = vim.fn.getfsize(path)
+		if size > 0 then
+			local enc = vim.fn.system({ "file", "-b", "--mime-encoding", path }):gsub("%s+$", "")
+			if vim.v.shell_error == 0 and enc == "binary" then
+				vim.ui.open(path) -- uses `open` on macOS -> default app
+				return
+			end
+		end
+	end
+	require("oil.actions").select.callback()
+end
+
 require("oil").setup({
 	skip_confirm_for_simple_edits=true,
 	delete_to_trash = true,
 	keymaps = {
+		["<CR>"] = { callback = oil_smart_select, desc = "Open (binary files in default app)" },
 		["<C-h>"] = "<cmd>TmuxNavigateLeft<CR>",
 		["<C-j>"] = "<cmd>TmuxNavigateDown<CR>",
 		["<C-k>"] = "<cmd>TmuxNavigateUp<CR>",
