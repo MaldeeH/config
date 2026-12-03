@@ -121,7 +121,7 @@ telescope.setup({
 		preview = { treesitter = false },
 		color_devicons = true,
 		sorting_strategy = "ascending",
-		path_displays = { "smart" },
+		path_display = { "smart" },
 		layout_config = {
 			height = 100,
 			width = 400,
